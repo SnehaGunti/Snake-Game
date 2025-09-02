@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     let snake = [{x:160,y:200},{x:140,y:200},{x:120,y:200}];
     let dx = cellSize;//displacement on x axis
     let dy = 0;//displacement on y axis
-
+    let gameSpeed = 200;
 
     function drawScoreBoard() {
         const scoreBoard = document.getElementById("score-board");
@@ -38,8 +38,8 @@ document.addEventListener("DOMContentLoaded",()=>{
     function moveFood() {
         let newX , newY;
         do {
-            newX = Math.floor(Math.random() * ((arenaSize - cellSize) / cellSize) * cellSize);
-            newY = Math.floor(Math.random() * ((arenaSize - cellSize) / cellSize) * cellSize);
+            newX = Math.floor(Math.random() * ((arenaSize - cellSize) / cellSize)) * cellSize;
+            newY = Math.floor(Math.random() * ((arenaSize - cellSize) / cellSize)) * cellSize;
  
         } while(snake.some(snakeCell => snakeCell.x === newX && snakeCell.y === newY));
 
@@ -53,6 +53,11 @@ document.addEventListener("DOMContentLoaded",()=>{
         if(newHead.x === food.x && newHead.y === food.y) {
             //collision
             score += 5;
+            if(gameSpeed > 30){
+                gameSpeed -= 10;
+                clearInterval(intervalId);
+                gameLoop();
+            }
             moveFood();
         } else {
             snake.pop();
@@ -75,7 +80,7 @@ document.addEventListener("DOMContentLoaded",()=>{
         return isHittingLeftWall || isHittingDownWall || isHittingRightWall || isHittingTopWall;
     }
     function gameLoop() {
-        setInterval(() => {
+        intervalId = setInterval(() => {
             if(!gameStarted) return;
             //check for game over
             if(isGameOver()) {
@@ -87,11 +92,37 @@ document.addEventListener("DOMContentLoaded",()=>{
             updateSnake();
             drawScoreBoard();
             drawFoodAndSnake();
-        },500);
+        },gameSpeed);
+    }
+    function changeDirection(e) {
+        const left_key = 37;
+        const right_key = 39;
+        const up_key = 38;
+        const down_key = 40;
+        //check which key we pressed
+        const keyPressed = e.keyCode;
+
+        const isGoingUp = dy == -cellSize;
+        const isGoingDown = dy == cellSize;
+        const isGoingLeft = dx == -cellSize;
+        const isGoingRight = dx == cellSize; 
+
+        if(keyPressed == left_key && !isGoingRight) {dy= 0; dx = -cellSize}
+
+        if(keyPressed == right_key && !isGoingLeft) {dy = 0; dx = cellSize}
+
+        if(keyPressed == up_key && !isGoingDown) {dy = -cellSize; dx = 0}
+
+        if(keyPressed == down_key && !isGoingUp) {dy = cellSize; dx = 0}
+
     }
     function runGame() {
-        gameStarted = true;
-        gameLoop();
+        if(!gameStarted) {
+            gameStarted = true;
+            gameLoop();
+            document.addEventListener('keydown', changeDirection);
+        }
+        
     }
 
 
